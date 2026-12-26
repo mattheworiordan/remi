@@ -106,9 +106,15 @@ class REMBridge {
         let (accounts, _) = callWithError(acctView, "fetchAllAccountsWithError:")
         guard let acctArray = accounts as? NSArray else { return nil }
 
+        // The account-level fetch omits lists inside groups.
+        let recursiveSelector = "fetchListsAndSublistsInAccount:error:"
+        let listSelector = listsView.responds(to: NSSelectorFromString(recursiveSelector))
+            ? recursiveSelector
+            : "fetchListsInAccount:error:"
+
         for acct in acctArray {
             let acctObj = acct as! NSObject
-            let (lists, _) = callWithError(listsView, "fetchListsInAccount:error:", [acctObj])
+            let (lists, _) = callWithError(listsView, listSelector, [acctObj])
             if let listArray = lists as? NSArray {
                 for list in listArray {
                     let listObj = list as! NSObject
